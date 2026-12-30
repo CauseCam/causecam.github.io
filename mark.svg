@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1254" height="1254">
+<title>CauseCam</title>
+<path id="background" fill="#302441" d="M0 0 H1254 V1254 H0 Z"/>
+<path id="front" fill="#F9EBD6" d="M148 925 L437 837 H927 L1029 1055 H215 Z"/>
+<path id="inside-left" fill="#80A900" d="M148 925 L548 222 H703 L624 508 L437 837 L298 927 Z"/>
+<path id="inside-right" fill="#885ABB" d="M619 350 L703 222 L1105 924 L1029 1055 L920 837 H815 L624 508 Z"/>
+<path id="top" fill="#FFF8F1" d="M298 927 L437 837 H921 L974 927 Z"/>
+<path id="right" fill="#D6B2FD" d="M610 359 L703 222 L1105 924 L1029 1055 Z"/>
+<path id="left" fill="#B8FA18" d="M148 925 L548 222 H703 L298 927 Z"/>
+</svg>

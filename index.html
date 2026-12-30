@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#302441" />
+    <meta
+      name="description"
+      content="Try the experiments from CauseCam. Move the train, drag a shadow, and explore how light and machines work."
+    />
+    <meta property="og:title" content="CauseCam · Interactive experiments" />
+    <meta
+      property="og:description"
+      content="Explore 12 experiments in mechanics, geometry, light and motion. Drag the parts and watch what changes."
+    />
+    <meta property="og:image" content="https://causecam.github.io/banner.png" />
+    <title>CauseCam · Interactive experiments</title>
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="type.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a id="skip" href="#main">Skip to content</a>
+    <header><div id="top"></div></header>
+    <main id="main" tabindex="-1"></main>
+    <footer id="foot"></footer>
+    <dialog id="info" aria-labelledby="dialog-title"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript>Enable JavaScript to try the CauseCam experiments.</noscript>
+  </body>
+</html>
