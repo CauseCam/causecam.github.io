@@ -2,6 +2,7 @@ import { clamp } from './canvas.js';
 import { experiments, videoURL, shorts, channel } from './experiments.js';
 import { samples } from './presets.js';
 import { icon } from './icons.js';
+import { visit, action, privacy, offerAnalytics } from './activity.js';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const escapeHTML = (v) =>
@@ -255,11 +256,7 @@ function renderNavigation() {
   $('#foot').innerHTML =
     `<a href="${channel}" target="_blank" rel="noreferrer">${icon('youtube')} @CauseCam</a>
  <div><button id="privacy">Privacy</button></div>`;
-  $('#privacy').onclick = () =>
-    dialog(
-      'Privacy',
-      'CauseCam saves completed challenges in this browser. The simulations run on your device. GitHub Pages logs IP addresses for security. Links to YouTube and reference sites open those sites directly.'
-    );
+  $('#privacy').onclick = () => privacy(dialog, modal);
 }
 let searchText = '';
 function renderLibrary() {
@@ -637,7 +634,7 @@ function connectExamples(g, id) {
       }
       state.offset = Math.max(state.offset, state.d - 64 + 9);
       g.change(state, 'offset');
-      pushPast(old);
+      pushPast(old, 'assembly');
       const feed = () => {
         if (state.locked || state.count >= 7) {
           autoFill = 0;
@@ -667,7 +664,7 @@ function connectExamples(g, id) {
       state.fitting = false;
       state.held = null;
       step(g.run(state, 0));
-      pushPast(old);
+      pushPast(old, 'assembly');
       syncControls();
       updateLab();
       refreshCompare();
@@ -696,7 +693,7 @@ function connectExamples(g, id) {
         play: false,
         t: 0,
       });
-      pushPast(old);
+      pushPast(old, 'preset');
       if (playback) {
         playback.freeze = false;
         playback.wait = 0;
@@ -741,9 +738,10 @@ function meaningful(m) {
     ]);
   return JSON.stringify(keys.map((k) => m[k]));
 }
-function pushPast(previous) {
+function pushPast(previous, kind = 'control') {
   if (!previous || previous.s.level !== state.level) return;
   if (meaningful(previous.s) === meaningful(state) && previous.t === progress) return;
+  if (kind) action(kind, state.challenge);
   undoStack.push(previous);
   if (undoStack.length > 32) undoStack.shift();
   redoStack = [];
@@ -897,6 +895,7 @@ function moveTo(changes, old = capture()) {
     t: 0,
     play: false,
   });
+  if (Object.entries(changes).some(([k, v]) => state[k] !== v)) action('preset', state.challenge);
   undoStack.push(old);
   if (undoStack.length > 32) undoStack.shift();
   redoStack = [];
@@ -1138,7 +1137,7 @@ function compare() {
     const old = capture();
     markInteraction();
     recall(snapshot);
-    pushPast(old);
+    pushPast(old, 'restore');
     compare();
     $('.workbench').scrollIntoView({
       block: 'nearest',
@@ -1288,7 +1287,7 @@ function renderLab() {
     resetState(state.level, trial);
     snapshot = keepMark;
     undoStack = past;
-    pushPast(prev);
+    pushPast(prev, 'reset');
     renderLab();
   };
   $('#expand').onclick = () => enlarge(!expanded);
@@ -1327,7 +1326,7 @@ function renderLab() {
       markInteraction();
       update();
       stepAndDraw(g.change(state, 'lights'));
-      pushPast(old);
+      pushPast(old, 'lamp');
     }
     for (const b of $$('[data-light]'))
       b.onclick = () => lampChange(() => (state.lights ^= +b.dataset.light));
@@ -1368,8 +1367,9 @@ function renderLab() {
     previousState = old;
     markInteraction();
     didTry = true;
+    action('run', state.challenge);
     stepAndDraw(g.run(state, progress));
-    pushPast(old);
+    pushPast(old, null);
   };
   $('#runstate').onclick = () => {
     markInteraction();
@@ -1448,6 +1448,7 @@ function renderLab() {
         ))
   );
   const canvas = $('#canvas');
+  let scrubbed = false;
   function pointer(e, kind) {
     if (kind === 'down') {
       if (!e.isPrimary || e.button !== 0 || sliderStart) return;
@@ -1457,6 +1458,7 @@ function renderLab() {
       }
       stopTween();
       beforeGesture = capture();
+      scrubbed = false;
       dragId = e.pointerId;
       canvas.setPointerCapture(e.pointerId);
     } else if (e.pointerId !== dragId) return;
@@ -1478,6 +1480,7 @@ function renderLab() {
     const cmd = g.pointer?.(state, x, y, progress, kind, playback?.u ?? progress);
     if (cmd?.seek == null && playback && original !== JSON.stringify(state))
       editMotion(oldRoute !== state.route ? 'route' : '', true);
+    if (cmd?.seek != null || cmd?.play) scrubbed = true;
     if (cmd?.seek != null) markInteraction();
     if (kind === 'up' || kind === 'cancel') dragId = null;
     for (const d of experiment.controls) state[d.id] = normalizeValue(d, state[d.id]);
@@ -1489,7 +1492,8 @@ function renderLab() {
     if (JSON.stringify(state) !== original || cmd != null) stepAndDraw(cmd);
     if (kind === 'up' || kind === 'cancel') {
       if (beforeGesture && meaningful(beforeGesture.s) !== meaningful(state))
-        pushPast(beforeGesture);
+        pushPast(beforeGesture, 'canvas');
+      else if (scrubbed) action('canvas', state.challenge);
       beforeGesture = null;
     }
   }
@@ -1569,8 +1573,12 @@ function render(same = false) {
         resume: true,
       });
   }
-  if (!same) window.scrollTo(0, 0);
+  if (!same) {
+    visit(tab === 'lab' ? experiment : null);
+    window.scrollTo(0, 0);
+  }
 }
+offerAnalytics(() => privacy(dialog, modal));
 window.addEventListener('hashchange', () => render());
 window.addEventListener('keydown', (e) => {
   if (e.target.matches('input:not([type=range]),textarea,[contenteditable=true]')) return;

@@ -1980,3 +1980,56 @@ button:active:not(:disabled) {
     word-break: normal;
   }
 }
+
+#analytics-choice {
+  background: var(--rice);
+  border-bottom: 1px solid var(--line);
+  padding: 10px var(--edge);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 24px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  word-break: normal;
+}
+#analytics-choice p button,
+#info p a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.privacy-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.privacy-actions button {
+  min-height: 38px;
+  min-width: 88px;
+  border: 1px solid #796c84;
+  border-radius: 6px;
+  font-weight: 600;
+  padding: 6px 16px;
+  background: var(--paper);
+  color: var(--plum);
+}
+.privacy-actions button:hover,
+.privacy-actions [aria-pressed='true'] {
+  background: var(--plum);
+  color: var(--bone);
+}
+body.expanded #analytics-choice {
+  display: none;
+}
+@media (max-width: 720px) {
+  #analytics-choice {
+    flex-direction: column;
+    align-items: stretch;
+    font-size: 0.875rem;
+  }
+  .privacy-actions button {
+    flex: 1;
+    min-height: 40px;
+  }
+}
