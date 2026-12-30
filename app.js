@@ -2,7 +2,7 @@ import { clamp } from './canvas.js';
 import { experiments, videoURL, shorts, channel } from './experiments.js';
 import { samples } from './presets.js';
 import { icon } from './icons.js';
-import { visit, action, privacy, offerAnalytics } from './activity.js';
+import { visit, action, privacy, offerAnalytics } from './activity.js?v=3';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const escapeHTML = (v) =>

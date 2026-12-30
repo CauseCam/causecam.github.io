@@ -37,8 +37,12 @@ function start() {
     ad_personalization: 'denied',
   });
   tag('js', new Date());
+  tag('set', {
+    page_location: current.page_location,
+    page_title: current.page_title,
+  });
   tag('config', measurementId, {
-    send_page_view: false,
+    send_page_view: true,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     cookie_domain: 'none',
@@ -82,19 +86,23 @@ function send(event, fields = {}) {
 }
 function countPage() {
   if (!current || !onSite || choice !== 'on') return;
-  if (!initialized) start();
-  tag('set', {
-    page_location: current.page_location,
-    page_title: current.page_title,
-  });
-  send(
-    'page_view',
-    lastLocation
-      ? {
-          page_referrer: lastLocation,
-        }
-      : {}
-  );
+  // The config command records the landing page. Only later routes need a page_view.
+  if (!initialized) {
+    start();
+  } else {
+    tag('set', {
+      page_location: current.page_location,
+      page_title: current.page_title,
+    });
+    send(
+      'page_view',
+      lastLocation
+        ? {
+            page_referrer: lastLocation,
+          }
+        : {}
+    );
+  }
   lastLocation = current.page_location;
   if (current.experiment_id) send('experiment_view');
 }
@@ -129,7 +137,7 @@ function applyPreference(value) {
   document.querySelector('#analytics-choice')?.remove();
   if (previous === choice) return;
   if (choice === 'on') {
-    start();
+    if (initialized) start();
     countPage();
   } else {
     stop();
