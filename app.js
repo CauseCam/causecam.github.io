@@ -1,6 +1,6 @@
 import { clamp } from './canvas.js';
-import { experiments, videoURL, shorts, channel } from './experiments.js';
-import { samples } from './presets.js';
+import { experiments, videoURL, shorts, channel } from './experiments.js?v=4';
+import { samples } from './presets.js?v=4';
 import { icon } from './icons.js';
 import { visit, action, privacy, offerAnalytics } from './activity.js?v=3';
 const $ = (s) => document.querySelector(s),
@@ -153,7 +153,7 @@ function initialState(o, l = 0, trial = false) {
     ...defaults(o),
     level: l,
   };
-  o.game?.init?.(data);
+  o.game?.init?.(data, trial);
   if (o.id === 106 && !trial)
     Object.assign(data, {
       route: 1,
@@ -260,7 +260,7 @@ function renderNavigation() {
 }
 let searchText = '';
 function renderLibrary() {
-  main.innerHTML = `<section class="catalog"><div class="row intro"><h1>Experiments <sup>12</sup></h1><label class="search">${icon('search', 20)}<input type="search" placeholder="Title or episode" aria-label="Search experiments"></label></div>
+  main.innerHTML = `<section class="catalog"><div class="row intro"><h1>Experiments <sup>${experiments.length}</sup></h1><label class="search">${icon('search', 20)}<input type="search" placeholder="Title or episode" aria-label="Search experiments"></label></div>
  <div class="filters">${[['', 'All'], ...Object.entries(categories).map(([k, v]) => [k, v])].map(([k, v]) => `<button data-filter="${k}" aria-pressed="${category === k}">${v}</button>`).join('')}</div><div id="results"></div></section>`;
   function filter() {
     searchText = $('.search input').value;
@@ -357,7 +357,6 @@ function renderLibrary() {
 
 // The inputs stay separate from the evolving mechanism. A tick only advances its
 // phase. An edit rebuilds the geometry for this same point in the motion.
-const movingIds = [99, 100, 101, 104, 105, 106, 108, 109, 110];
 const durations = {
   99: 2.25,
   100: 2.55,
@@ -368,7 +367,11 @@ const durations = {
   108: 2.65,
   109: 5.4,
   110: 2.3,
+  111: 3.6,
+  112: 5,
 };
+const movingIds = Object.keys(durations).map(Number);
+const continuous = new Set([109, 111, 112]);
 let playback = null,
   raf = 0,
   flowTime = 0,
@@ -534,7 +537,7 @@ function startPlayback() {
     }
     let u = E.u + dt / (1000 * durations[experiment.id]);
     if (u >= 1) {
-      if (experiment.id === 109) u %= 1;
+      if (continuous.has(experiment.id)) u %= 1;
       else {
         u = 1;
         E.wait = experiment.id === 106 ? 580 : 800;
@@ -1230,7 +1233,7 @@ function renderLab() {
   main.innerHTML = `<section class="workbench">
   <div class="scene">
    <div class="caption"><div><span class="episode">EP. ${id}</span><h1>${experiment.title}</h1></div>
-   <div class="paging"><a href="${neighbor(-1)}" title="Previous experiment">${icon('prev', 22)}</a><span>${index(experiment)} / 12</span><a href="${neighbor(1)}" title="Next experiment">${icon('next', 22)}</a></div></div>
+   <div class="paging"><a href="${neighbor(-1)}" title="Previous experiment">${icon('prev', 22)}</a><span>${index(experiment)} / ${experiments.length}</span><a href="${neighbor(1)}" title="Next experiment">${icon('next', 22)}</a></div></div>
    <div class="stage">
      <canvas id="canvas" width="1600" height="1040" role="img" aria-label="${experiment.title}" aria-describedby="result instruction"></canvas>
      <div class="pan"><label for="panX">Pan</label><input type="range" min="0" max="100" value="50" id="panX"><button id="fitView">Fit</button></div>

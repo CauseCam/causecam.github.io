@@ -1,4 +1,14 @@
 export const samples = {
+  111: [
+    { label: 'Same angle', settings: { radius: 4, base: 2.8, track: 1.6, mode: 1 } },
+    { label: 'One center', settings: { radius: 4, base: 2.8, track: 1.6, mode: 0 } },
+    { label: 'Wide turn', settings: { radius: 7, base: 2.8, track: 1.6, mode: 0 } },
+  ],
+  112: [
+    { label: 'Equal heights', settings: { a: 6, b: 6, z: 0, view: 0 } },
+    { label: 'Slice at 2 cm', settings: { a: 6, b: 6, z: 2, view: 1 } },
+    { label: 'Half height', settings: { a: 6, b: 3, z: 0, view: 0 } },
+  ],
   99: [
     {
       label: 'Slip',
