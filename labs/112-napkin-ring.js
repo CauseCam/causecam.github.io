@@ -1,4 +1,4 @@
-import { circle, clamp, grad, grip, line, rect, text } from './canvas.js';
+import { circle, clamp, grad, grip, line, rect, text } from '../js/canvas.js';
 
 const pi = Math.PI,
   tau = pi * 2,
@@ -324,6 +324,12 @@ const rings = {
   id: 112,
   category: 'geometry',
   title: 'Napkin ring paradox',
+  playback: { seconds: 5, loop: true },
+  presets: [
+    { label: 'Equal heights', settings: { a: 6, b: 6, z: 0, view: 0 } },
+    { label: 'Slice at 2 cm', settings: { a: 6, b: 6, z: 2, view: 1 } },
+    { label: 'Half height', settings: { a: 6, b: 3, z: 0, view: 0 } },
+  ],
   question: 'Which ring has more metal left?',
   hint: 'Drag either ring up or down to change its height. Move the left handle, then compare Slices.',
   explain:

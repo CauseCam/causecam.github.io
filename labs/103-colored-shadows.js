@@ -1,4 +1,4 @@
-import { line, circle, rect, text, clamp, grip } from './canvas.js';
+import { line, circle, rect, text, clamp, grip } from '../js/canvas.js';
 const PI = Math.PI,
   TAU = 2 * PI,
   cream = '#FFF8F1',
@@ -380,6 +380,33 @@ function draw(c, s, t, clock = null) {
 const lab = {
   id: 103,
   title: 'Colored shadows',
+  short: '-X2XRw14HkA',
+  presets: [
+    {
+      label: 'Merge',
+      settings: {
+        gap: 0,
+        slide: 0,
+        shift: 0,
+      },
+    },
+    {
+      label: 'Overlap',
+      settings: {
+        gap: 5,
+        slide: 0,
+        shift: 0,
+      },
+    },
+    {
+      label: 'Separate',
+      settings: {
+        gap: 34,
+        slide: 0,
+        shift: 0,
+      },
+    },
+  ],
   category: 'light',
   question: 'Why does blocking red make cyan?',
   hint: 'Drag the key or a lamp. Tap a shadow to sample its color.',

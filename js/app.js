@@ -1,8 +1,11 @@
 import { clamp } from './canvas.js';
-import { experiments, videoURL, shorts, channel } from './experiments.js?v=4';
-import { samples } from './presets.js?v=4';
+import { experiments } from '../labs/index.js';
 import { icon } from './icons.js';
-import { visit, action, privacy, offerAnalytics } from './activity.js?v=3';
+import { visit, action, privacy, offerAnalytics } from './activity.js';
+
+const channel = 'https://www.youtube.com/@CauseCam/shorts';
+const videoURL = (lab) => (lab.short ? 'https://www.youtube.com/shorts/' + lab.short : channel);
+
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const escapeHTML = (v) =>
@@ -239,9 +242,9 @@ function renderNavigation() {
     main.focus();
   };
   $('#top').innerHTML =
-    `<a class="word" href="#library" aria-label="CauseCam"><img src="mark.svg" alt=""><span></span></a>
+    `<a class="word" href="#library" aria-label="CauseCam"><img src="assets/mark.svg" alt=""><span></span></a>
  <a class="menu" href="${tab === 'lab' ? '#library' : '#lab/' + experiment.id}">${tab === 'lab' ? icon('library', 17) + 'All labs' : icon('back') + 'Back'}</a>
- <div class="utilities">${tab === 'lab' ? `<a class="clip" href="${videoURL(experiment.id)}" target="_blank" rel="noreferrer">${icon('youtube', 22)}<span>${shorts[experiment.id] ? 'Short' : 'Channel'}</span></a>${iconButton('share', 'share', 'Experiment link')}` : ''}
+ <div class="utilities">${tab === 'lab' ? `<a class="clip" href="${videoURL(experiment)}" target="_blank" rel="noreferrer">${icon('youtube', 22)}<span>${experiment.short ? 'Short' : 'Channel'}</span></a>${iconButton('share', 'share', 'Experiment link')}` : ''}
  </div>`;
   if ($('#share'))
     $('#share').onclick = async () => {
@@ -289,7 +292,7 @@ function renderLibrary() {
         ...initialState(o),
         challenge: false,
       };
-      if (movingIds.includes(o.id)) o.game.run(base, 0);
+      if (o.playback) o.game.run(base, 0);
       if (o.id === 102)
         Object.assign(base, {
           locked: 1,
@@ -297,14 +300,7 @@ function renderLibrary() {
           fitting: false,
         });
       let request = 0;
-      const rest =
-        {
-          106: 0.44,
-          100: 0.16,
-          109: 0.33,
-          110: 0.56,
-          105: 0.72,
-        }[o.id] ?? 0.61;
+      const rest = o.previewAt ?? 0.61;
       const show = (u) => {
         c.save();
         c.scale(0.6, 0.6);
@@ -323,7 +319,7 @@ function renderLibrary() {
         const first = performance.now();
         const animate = (ms) => {
           if (!card.isConnected) return;
-          show((rest + (ms - first) / ((durations[o.id] || 4) * 1000)) % 1);
+          show((rest + (ms - first) / ((o.playback?.seconds || 4) * 1000)) % 1);
           request = requestAnimationFrame(animate);
         };
         request = requestAnimationFrame(animate);
@@ -357,21 +353,6 @@ function renderLibrary() {
 
 // The inputs stay separate from the evolving mechanism. A tick only advances its
 // phase. An edit rebuilds the geometry for this same point in the motion.
-const durations = {
-  99: 2.25,
-  100: 2.55,
-  101: 1.9,
-  104: 2.1,
-  105: 3.14,
-  106: 3.15,
-  108: 2.65,
-  109: 5.4,
-  110: 2.3,
-  111: 3.6,
-  112: 5,
-};
-const movingIds = Object.keys(durations).map(Number);
-const continuous = new Set([109, 111, 112]);
 let playback = null,
   raf = 0,
   flowTime = 0,
@@ -394,7 +375,7 @@ function animationState(data) {
   return v;
 }
 function driverMarkup() {
-  if (state.challenge || !movingIds.includes(experiment.id)) return '';
+  if (state.challenge || !experiment.playback) return '';
   return `<div class="transport">
  <button id="toggle" title="Pause">${icon('pause', 19)}</button>
  <input id="seek" type="range" aria-label="Motion position" min="0" max="1000" step="1" value="0">
@@ -535,9 +516,9 @@ function startPlayback() {
       if (E.wait <= 0) setPhase(0);
       return;
     }
-    let u = E.u + dt / (1000 * durations[experiment.id]);
+    let u = E.u + dt / (1000 * experiment.playback.seconds);
     if (u >= 1) {
-      if (continuous.has(experiment.id)) u %= 1;
+      if (experiment.playback.loop) u %= 1;
       else {
         u = 1;
         E.wait = experiment.id === 106 ? 580 : 800;
@@ -613,7 +594,7 @@ function examples() {
   if (state.challenge) return '';
   if (experiment.id === 102)
     return `<div class="examples"><button id="loadAll">Feed all balls</button><button id="ready">Try a full bearing</button></div>`;
-  return `<div class="examples">${samples[experiment.id]
+  return `<div class="examples">${experiment.presets
     .map(({ label }, i) => `<button data-preset="${i}">${label}</button>`)
     .join('')}</div>`;
 }
@@ -676,7 +657,7 @@ function connectExamples(g, id) {
   }
   for (const el of $$('[data-preset]'))
     el.onclick = () => {
-      const settings = samples[id][+el.dataset.preset].settings;
+      const settings = experiment.presets[+el.dataset.preset].settings;
       const old = capture();
       previousState = old;
       markInteraction();
@@ -1022,7 +1003,7 @@ function updateLab() {
   }
   if (id !== 102 && !state.challenge)
     for (const b of $$('[data-preset]')) {
-      const item = samples[id][+b.dataset.preset].settings;
+      const item = experiment.presets[+b.dataset.preset].settings;
       b.setAttribute(
         'aria-pressed',
         Object.entries(item).every(([k, v]) => state[k] === v) &&
@@ -1259,7 +1240,7 @@ function renderLab() {
    ${id === 103 ? lamps() : ''}
    ${trial ? `<p id="status" aria-live="polite"></p>` : ''}
    ${examples()}
-   <div class="actions" ${!trial && movingIds.includes(id) ? 'hidden' : ''}><button id="action"></button><button id="runstate" hidden></button></div>
+   <div class="actions" ${!trial && experiment.playback ? 'hidden' : ''}><button id="action"></button><button id="runstate" hidden></button></div>
    ${trial ? `<div id="pass" role="status" hidden><b>Solved!</b><button id="advance">${state.level === 2 ? 'Next experiment' : 'Next challenge'}${icon('arrows')}</button></div>` : ''}
    <div class="record-tools"><button id="pin">${icon('compare')}<span></span></button><button id="openComparison" class="link" hidden>Side by side</button></div>
    </div>

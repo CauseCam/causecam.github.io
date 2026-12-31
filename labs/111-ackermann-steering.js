@@ -1,4 +1,4 @@
-import { circle, clamp, grad, grip, line, rect, text } from './canvas.js';
+import { circle, clamp, grad, grip, line, rect, text } from '../js/canvas.js';
 
 // Rear axle midpoint in canvas pixels. Dimensions are in meters.
 const pi = Math.PI,
@@ -347,6 +347,12 @@ const steering = {
   id: 111,
   category: 'mechanics',
   title: 'Ackermann steering',
+  playback: { seconds: 3.6, loop: true },
+  presets: [
+    { label: 'Same angle', settings: { radius: 4, base: 2.8, track: 1.6, mode: 1 } },
+    { label: 'One center', settings: { radius: 4, base: 2.8, track: 1.6, mode: 0 } },
+    { label: 'Wide turn', settings: { radius: 7, base: 2.8, track: 1.6, mode: 0 } },
+  ],
   question: 'Why do the front wheels steer at different angles?',
   hint: 'Drag the turn center sideways or the front axle up and down. Pull a tire sideways to change the track.',
   explain:

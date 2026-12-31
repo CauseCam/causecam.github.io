@@ -1,4 +1,4 @@
-import { circle, line, text, clamp, grip, mix } from './canvas.js';
+import { circle, line, text, clamp, grip, mix } from '../js/canvas.js';
 const PI = Math.PI,
   TAU = 2 * PI;
 const X = 385,
@@ -511,6 +511,7 @@ const game = {
 export default {
   id: 102,
   title: 'Ball bearing',
+  short: 'BTuREjRQrks',
   category: 'mechanics',
   question: 'Can you fit a ball through a gap smaller than itself?',
   hint: 'Slide the inner ring to the left.',
