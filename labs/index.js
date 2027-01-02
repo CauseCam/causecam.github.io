@@ -14,8 +14,12 @@ import steering from './111-ackermann-steering.js';
 import rings from './112-napkin-ring.js';
 import rubber from './113-f1-rubber.js';
 import saw from './114-saw-brake.js';
+import bowling from './115-bowling-return.js';
+import elevator from './116-elevator-safety.js';
 
 export const experiments = [
+  bowling,
+  elevator,
   rubber,
   saw,
   frog,
